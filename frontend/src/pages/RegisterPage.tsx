@@ -8,8 +8,8 @@ import { Label } from '@/components/ui/label'
 import { useAuth } from '@/contexts/AuthContext'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import {
-  isValidEmail,
   normalizeEmail,
+  validateEmail,
   validateFullName,
   validateRegisterPassword,
 } from '@/lib/validation'
@@ -24,7 +24,7 @@ interface RegisterFieldErrors {
 
 export function RegisterPage() {
   const navigate = useNavigate()
-  const { register } = useAuth()
+  const { register, checkSession } = useAuth()
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -44,13 +44,8 @@ export function RegisterPage() {
     const nameError = validateFullName(name)
     if (nameError) errors.name = nameError
 
-    const normalizedEmail = normalizeEmail(email)
-    if (!normalizedEmail) {
-      errors.email = 'Email wajib diisi.'
-    } else if (!isValidEmail(normalizedEmail)) {
-      errors.email =
-        'Format email tidak valid. Contoh: nama@gmail.com atau nama@perusahaan.com'
-    }
+    const emailError = validateEmail(email)
+    if (emailError) errors.email = emailError
 
     // Kata sandi tidak di-trim
     const passwordError = validateRegisterPassword(password)
@@ -93,7 +88,14 @@ export function RegisterPage() {
       navigate('/dashboard', { replace: true })
     } catch (error) {
       if (error instanceof AuthApiError) {
-        if (error.fieldErrors) {
+        if (error.status === 403) {
+          const syncedUser = await checkSession()
+          if (syncedUser) {
+            navigate('/dashboard', { replace: true })
+            return
+          }
+          setGeneralError(error.message)
+        } else if (error.fieldErrors) {
           setFieldErrors(error.fieldErrors)
         } else {
           setGeneralError(error.message)

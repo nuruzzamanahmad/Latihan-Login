@@ -2,6 +2,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const LETTER_REGEX = /[A-Za-z]/
 const NUMBER_REGEX = /\d/
 const SYMBOL_REGEX = /[^A-Za-z0-9\s]/
+const textEncoder = new TextEncoder()
 
 export function normalizeEmail(value: string): string {
   return value.trim().toLowerCase()
@@ -9,6 +10,24 @@ export function normalizeEmail(value: string): string {
 
 export function isValidEmail(value: string): boolean {
   return EMAIL_REGEX.test(normalizeEmail(value))
+}
+
+export function validateEmail(value: string): string | undefined {
+  const normalized = normalizeEmail(value)
+
+  if (!normalized) {
+    return 'Email wajib diisi.'
+  }
+
+  if (normalized.length > 255) {
+    return 'Email maksimal 255 karakter.'
+  }
+
+  if (!EMAIL_REGEX.test(normalized)) {
+    return 'Format email tidak valid. Contoh: nama@gmail.com atau nama@perusahaan.com'
+  }
+
+  return undefined
 }
 
 export function validateFullName(value: string): string | undefined {
@@ -34,6 +53,9 @@ export function validateRegisterPassword(password: string): string | undefined {
   }
   if (password.length > 72) {
     return 'Kata sandi maksimal 72 karakter.'
+  }
+  if (textEncoder.encode(password).length > 72) {
+    return 'Kata sandi maksimal 72 byte.'
   }
   if (
     !LETTER_REGEX.test(password) ||

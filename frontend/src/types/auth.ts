@@ -1,9 +1,19 @@
 export type UserRole = 'Karyawan'
 
 export interface User {
+  id: number
   name: string
   email: string
   role: UserRole
+}
+
+export interface AuthUserResponse {
+  user: User
+  message?: string
+}
+
+export interface MessageResponse {
+  message: string
 }
 
 export interface LoginPayload {
@@ -19,15 +29,23 @@ export interface RegisterPayload {
   passwordConfirmation: string
 }
 
+export type AuthFieldErrorKey =
+  | 'name'
+  | 'email'
+  | 'password'
+  | 'passwordConfirmation'
+
+export type AuthFieldErrors = Partial<Record<AuthFieldErrorKey, string>>
+
 export interface AuthErrorResponse {
   status: number
   message: string
-  fieldErrors?: Partial<Record<'name' | 'email' | 'password' | 'passwordConfirmation', string>>
+  fieldErrors?: AuthFieldErrors
 }
 
 export class AuthApiError extends Error {
   readonly status: number
-  readonly fieldErrors?: AuthErrorResponse['fieldErrors']
+  readonly fieldErrors?: AuthFieldErrors
 
   constructor({ status, message, fieldErrors }: AuthErrorResponse) {
     super(message)

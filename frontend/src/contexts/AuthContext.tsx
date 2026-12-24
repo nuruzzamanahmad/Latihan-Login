@@ -8,11 +8,12 @@ import {
   type ReactNode,
 } from 'react'
 import { authService } from '@/services/authService'
-import type {
-  AuthStatus,
-  LoginPayload,
-  RegisterPayload,
-  User,
+import {
+  AuthApiError,
+  type AuthStatus,
+  type LoginPayload,
+  type RegisterPayload,
+  type User,
 } from '@/types/auth'
 
 interface AuthContextValue {
@@ -21,7 +22,7 @@ interface AuthContextValue {
   login: (payload: LoginPayload) => Promise<User>
   register: (payload: RegisterPayload) => Promise<User>
   logout: () => Promise<void>
-  checkSession: () => Promise<void>
+  checkSession: () => Promise<User | null>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -30,20 +31,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>('loading')
   const [user, setUser] = useState<User | null>(null)
 
-  const checkSession = useCallback(async () => {
+  const checkSession = useCallback(async (): Promise<User | null> => {
     setStatus('loading')
     try {
       const sessionUser = await authService.getSession()
       if (sessionUser) {
         setUser(sessionUser)
         setStatus('authenticated')
+        return sessionUser
       } else {
         setUser(null)
         setStatus('unauthenticated')
+        return null
       }
     } catch {
       setUser(null)
       setStatus('unauthenticated')
+      return null
     }
   }, [])
 
@@ -66,9 +70,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const logout = useCallback(async () => {
-    await authService.logout()
-    setUser(null)
-    setStatus('unauthenticated')
+    try {
+      await authService.logout()
+      setUser(null)
+      setStatus('unauthenticated')
+    } catch (error) {
+      if (error instanceof AuthApiError && error.status === 401) {
+        setUser(null)
+        setStatus('unauthenticated')
+        return
+      }
+      throw error
+    }
   }, [])
 
   const value = useMemo<AuthContextValue>(

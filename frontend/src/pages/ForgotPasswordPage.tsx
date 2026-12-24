@@ -1,49 +1,58 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowLeft, CheckCircle2, Loader2 } from 'lucide-react'
+import { AlertCircle, ArrowLeft, CheckCircle2, Loader2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { AuthLayout } from '@/layouts/AuthLayout'
-import { isValidEmail, normalizeEmail } from '@/lib/validation'
-import { authService } from '@/services/authService'
-
-const NEUTRAL_SUCCESS_MESSAGE =
-  'Jika email terdaftar, tautan atur ulang telah dikirim ke email Anda. Periksa kotak masuk atau folder spam.'
+import { normalizeEmail, validateEmail } from '@/lib/validation'
+import {
+  DEFAULT_FORGOT_PASSWORD_MESSAGE,
+  authService,
+} from '@/services/authService'
+import { AuthApiError } from '@/types/auth'
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [emailError, setEmailError] = useState<string | undefined>()
-  const [isSubmitted, setIsSubmitted] = useState(false)
+  const [generalError, setGeneralError] = useState<string | null>(null)
+  const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (isSubmitting) return
 
+    setGeneralError(null)
+    setSuccessMessage(null)
+
+    const validationError = validateEmail(email)
+    if (validationError) {
+      setEmailError(validationError)
+      return
+    }
+
     const normalized = normalizeEmail(email)
-    if (!normalized) {
-      setEmailError('Email wajib diisi.')
-      setIsSubmitted(false)
-      return
-    }
-
-    if (!isValidEmail(normalized)) {
-      setEmailError(
-        'Format email tidak valid. Contoh: nama@gmail.com atau nama@perusahaan.com'
-      )
-      setIsSubmitted(false)
-      return
-    }
-
     setEmailError(undefined)
     setEmail(normalized)
     setIsSubmitting(true)
 
     try {
-      await authService.requestPasswordReset(normalized)
-      setIsSubmitted(true)
+      const message = await authService.requestPasswordReset(normalized)
+      setSuccessMessage(message || DEFAULT_FORGOT_PASSWORD_MESSAGE)
+    } catch (error) {
+      if (error instanceof AuthApiError) {
+        if (error.fieldErrors?.email) {
+          setEmailError(error.fieldErrors.email)
+        } else {
+          setGeneralError(error.message)
+        }
+      } else {
+        setGeneralError(
+          'Gagal terhubung ke server. Periksa koneksi Anda dan coba lagi.'
+        )
+      }
     } finally {
       setIsSubmitting(false)
     }
@@ -62,10 +71,17 @@ export function ForgotPasswordPage() {
           </p>
         </header>
 
-        {isSubmitted && (
+        {generalError && (
+          <Alert variant="destructive" className="rounded-xl px-4 py-3">
+            <AlertCircle className="size-4" aria-hidden="true" />
+            <AlertDescription>{generalError}</AlertDescription>
+          </Alert>
+        )}
+
+        {successMessage && (
           <Alert variant="success" className="rounded-xl px-4 py-3">
             <CheckCircle2 className="size-4" aria-hidden="true" />
-            <AlertDescription>{NEUTRAL_SUCCESS_MESSAGE}</AlertDescription>
+            <AlertDescription>{successMessage}</AlertDescription>
           </Alert>
         )}
 
@@ -85,7 +101,8 @@ export function ForgotPasswordPage() {
               onChange={(event) => {
                 setEmail(event.target.value)
                 if (emailError) setEmailError(undefined)
-                if (isSubmitted) setIsSubmitted(false)
+                if (generalError) setGeneralError(null)
+                if (successMessage) setSuccessMessage(null)
               }}
               className="h-11 rounded-xl px-3.5"
             />
