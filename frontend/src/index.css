@@ -1,0 +1,137 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+
+  /* Kanvas & Teks */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  /* Surface */
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  /* Aksen Utama */
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+
+  /* Sekunder, Muted & Accent */
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  /* Dekorasi Panel Kanan */
+  --color-brand-blob: var(--brand-blob);
+
+  /* Border, Input, Ring */
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-bg: var(--input-bg);
+  --color-ring: var(--ring);
+
+  /* Status Error / Destructive */
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-surface: var(--destructive-surface);
+  --color-destructive-text: var(--destructive-text);
+
+  /* Status Sukses */
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-surface: var(--success-surface);
+  --color-success-text: var(--success-text);
+
+  /* Radius */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Kanvas & Teks Utama */
+  --background: #1C1D21;
+  --foreground: #FFFFFF;
+
+  /* Surface / Kartu / Popover */
+  --card: #333437;
+  --card-foreground: #FFFFFF;
+  --popover: #333437;
+  --popover-foreground: #FFFFFF;
+
+  /* Aksen Utama (Ungu) */
+  --primary: #925FE2;
+  --primary-foreground: #FFFFFF;
+  --primary-hover: #7E4AD4;
+
+  /* Sekunder, Muted & Accent */
+  --secondary: #333437;
+  --secondary-foreground: #FFFFFF;
+  --muted: #2A2B30;
+  --muted-foreground: #B3B5BC;
+  --accent: #3D3E43;
+  --accent-foreground: #FFFFFF;
+
+  /* Dekorasi Panel Kanan */
+  --brand-blob: rgba(156, 111, 228, 0.6);
+
+  /* Border, Input, Ring */
+  --border: rgba(255, 255, 255, 0.16);
+  --input: rgba(255, 255, 255, 0.22);
+  --input-bg: #25262B;
+  --ring: #925FE2;
+
+  /* Status Error / Destructive */
+  --destructive: #E5484D;
+  --destructive-foreground: #FFFFFF;
+  --destructive-surface: rgba(229, 72, 77, 0.14);
+  --destructive-text: #F87171;
+
+  /* Status Sukses */
+  --success: #30A46C;
+  --success-foreground: #FFFFFF;
+  --success-surface: rgba(48, 164, 108, 0.14);
+  --success-text: #4ADE80;
+
+  /* Radius Default */
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* Autofill browser mode gelap */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--input-bg) inset !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  caret-color: #FFFFFF;
+  transition: background-color 5000s ease-in-out 0s;
+}
