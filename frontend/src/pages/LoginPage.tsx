@@ -92,7 +92,7 @@ export function LoginPage() {
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             Masuk
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-balance text-sm text-muted-foreground">
             Masukkan email dan kata sandi Anda untuk mengakses HRM Sakma.
           </p>
         </header>
@@ -214,7 +214,7 @@ export function LoginPage() {
 
             <Link
               to="/forgot-password"
-              className="rounded text-sm font-medium text-primary underline-offset-4 transition-colors hover:text-primary-hover hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="rounded text-sm font-medium text-[#B794F4] underline-offset-4 transition-colors hover:text-[#C8A8F8] hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               Lupa kata sandi?
             </Link>

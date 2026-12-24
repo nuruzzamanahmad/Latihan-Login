@@ -26,6 +26,29 @@ function delay(ms: number): Promise<void> {
   })
 }
 
+function throwIfErrorScenario(normalizedEmail: string): void {
+  if (normalizedEmail === 'rate@sakma.id') {
+    throw new AuthApiError({
+      status: 429,
+      message: 'Terlalu banyak percobaan. Silakan coba lagi dalam beberapa menit.',
+    })
+  }
+
+  if (normalizedEmail === 'server@sakma.id') {
+    throw new AuthApiError({
+      status: 500,
+      message: 'Terjadi kesalahan pada server. Silakan coba beberapa saat lagi.',
+    })
+  }
+
+  if (normalizedEmail === 'offline@sakma.id') {
+    throw new AuthApiError({
+      status: 0,
+      message: 'Gagal terhubung ke server. Periksa koneksi Anda dan coba lagi.',
+    })
+  }
+}
+
 export const authService = {
   async getSession(): Promise<User | null> {
     await delay(SESSION_CHECK_DELAY_MS)
@@ -36,27 +59,7 @@ export const authService = {
     await delay(MOCK_DELAY_MS)
 
     const normalizedEmail = payload.email.trim().toLowerCase()
-
-    if (normalizedEmail === 'rate@sakma.id') {
-      throw new AuthApiError({
-        status: 429,
-        message: 'Terlalu banyak percobaan. Silakan coba lagi dalam beberapa menit.',
-      })
-    }
-
-    if (normalizedEmail === 'server@sakma.id') {
-      throw new AuthApiError({
-        status: 500,
-        message: 'Terjadi kesalahan pada server. Silakan coba beberapa saat lagi.',
-      })
-    }
-
-    if (normalizedEmail === 'offline@sakma.id') {
-      throw new AuthApiError({
-        status: 0,
-        message: 'Gagal terhubung ke server. Periksa koneksi Anda dan coba lagi.',
-      })
-    }
+    throwIfErrorScenario(normalizedEmail)
 
     if (normalizedEmail === MOCK_USER.email && payload.password === MOCK_PASSWORD) {
       currentSessionUser = { ...MOCK_USER }
@@ -74,6 +77,7 @@ export const authService = {
 
     const normalizedEmail = payload.email.trim().toLowerCase()
     const normalizedName = payload.name.trim()
+    throwIfErrorScenario(normalizedEmail)
 
     if (normalizedEmail === MOCK_USER.email) {
       throw new AuthApiError({
@@ -94,8 +98,22 @@ export const authService = {
     return { ...currentSessionUser }
   },
 
+  async requestPasswordReset(_email: string): Promise<void> {
+    await delay(MOCK_DELAY_MS)
+    // Status sukses netral ditangani di Frontend agar tidak membocorkan
+    // apakah email terdaftar atau tidak.
+  },
+
   async logout(): Promise<void> {
     await delay(MOCK_DELAY_MS)
+
+    if (currentSessionUser?.email === 'logout-fail@sakma.id') {
+      throw new AuthApiError({
+        status: 500,
+        message: 'Terjadi kesalahan pada server. Silakan coba beberapa saat lagi.',
+      })
+    }
+
     currentSessionUser = null
   },
 }
