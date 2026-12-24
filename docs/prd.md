@@ -50,7 +50,7 @@ Tujuan utama modul ini:
    - Teks penjelasan singkat agar pengguna memasukkan email yang terhubung ke akunnya.
    - Input **Email** (wajib, format email standar).
    - Tombol **"Kirim Tautan Atur Ulang"**.
-   - Jika format email valid dan dikirim, tampilkan pesan sukses netral (*dummy state* untuk fase ini, belum mengirim email SMTP asli). *Catatan: untuk fase ini, proses submit dummy state cukup ditangani di Frontend (belum memerlukan endpoint SMTP di Backend).*
+   - Jika format email valid dan dikirim, Frontend memanggil `POST /api/forgot-password`, Backend mengembalikan respons netral, dan email asli belum dikirim.
    - Tautan **"Kembali ke Masuk"** → mengarah ke `/login`.
 
 4. **`/dashboard` (Halaman Sambutan Sederhana — *Protected Route*)**
@@ -89,7 +89,7 @@ Tujuan utama modul ini:
 | `/` | Rute Akar | *Redirect* | Otomatis mengarahkan ke `/dashboard` jika sesi valid, atau ke `/login` jika belum login. |
 | `/login` | Masuk | *Guest Route* | Login dengan email & kata sandi, toggle *Ingat saya*, toggle visibilitas kata sandi, navigasi ke `/register` dan `/forgot-password`. |
 | `/register` | Daftar | *Guest Route* | Registrasi akun baru (role default `Karyawan`), validasi kompleksitas kata sandi, toggle visibilitas kata sandi, *auto-login* ke `/dashboard`. |
-| `/forgot-password` | Lupa Kata Sandi | *Guest Route* | Validasi format email, tampilkan pesan sukses netral (*dummy state* di Frontend, belum perlu endpoint SMTP di Backend), kembali ke `/login`. |
+| `/forgot-password` | Lupa Kata Sandi | *Guest Route* | Validasi format email, panggil `POST /api/forgot-password` (respons netral, email asli belum dikirim), kembali ke `/login`. |
 | `/dashboard` | Dasbor Sambutan | Terproteksi | Tampilkan sapaan `[Nama Lengkap]`, email, *badge* `Karyawan`, dan tombol **Keluar** yang mencabut sesi di Backend. |
 
 ### 4.2 Diagram Alur Pengguna

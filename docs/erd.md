@@ -77,7 +77,7 @@ Menyimpan data sesi aktif pengguna (digunakan karena `SESSION_DRIVER=database`).
 | `user_id` | `BIGINT UNSIGNED` | `NULL`, `INDEX` | ID pengguna yang sedang login (`NULL` untuk sesi tamu). |
 | `ip_address` | `VARCHAR(45)` | `NULL` | Alamat IP klien (mendukung IPv4 dan IPv6). |
 | `user_agent` | `TEXT` | `NULL` | Informasi browser / user agent klien. |
-| `payload` | `LONGTEXT` | `NOT NULL` | Data sesi terenkripsi/ter-serialisasi. |
+| `payload` | `LONGTEXT` | `NOT NULL` | Data sesi yang diserialisasi (tidak dienkripsi). |
 | `last_activity` | `INT` | `NOT NULL`, `INDEX` | Unix timestamp aktivitas terakhir (digunakan untuk kedaluwarsa sesi; `SESSION_LIFETIME=120` menit). |
 
 ---

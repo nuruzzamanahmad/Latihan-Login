@@ -8,7 +8,7 @@
 | **Mekanisme Autentikasi** | Laravel Sanctum SPA Cookie Authentication (`HttpOnly` session cookie + CSRF token) |
 | **Format Data** | `application/json` |
 | **Bahasa Pesan Feedback** | Bahasa Indonesia |
-| **Status Dokumen** | Draft, menunggu persetujuan FE |
+| **Status Dokumen** | v1.0 — Disetujui FE |
 
 > **Acuan Terkait:** Kebutuhan fungsional dan tabel pesan feedback merujuk pada [`docs/prd.md`](./prd.md), serta arah visual merujuk pada [`docs/design.md`](./design.md).
 > Kata *"latihan"* atau *"simulasi"* hanya digunakan di dokumentasi internal dan **dilarang** muncul pada response API maupun tampilan UI.

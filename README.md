@@ -41,7 +41,7 @@ latihan-login/
 ## Menjalankan Backend
 
 ### Prasyarat
-- **PHP** `>= 8.2` (ekstensi `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `curl`)
+- **PHP** `>= 8.2` (ekstensi `pdo_mysql`, `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`, `curl`)
 - **Composer**
 - **MySQL / MariaDB** (mis. melalui XAMPP atau instalasi lokal)
 
