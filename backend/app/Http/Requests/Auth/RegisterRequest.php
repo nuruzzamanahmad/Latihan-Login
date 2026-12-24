@@ -36,7 +36,7 @@ class RegisterRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'min:2', 'max:100'],
-            'email' => ['required', 'string', 'email', 'max:255'],
+            'email' => ['bail', 'required', 'string', 'email', 'regex:/^[^\s@]+@[^\s@]+\.[^\s@]+$/', 'max:255'],
             'password' => [
                 'required',
                 'string',
@@ -79,6 +79,7 @@ class RegisterRequest extends FormRequest
             'email.required' => 'Email wajib diisi.',
             'email.string' => 'Format email tidak valid. Contoh: nama@gmail.com atau nama@perusahaan.com',
             'email.email' => 'Format email tidak valid. Contoh: nama@gmail.com atau nama@perusahaan.com',
+            'email.regex' => 'Format email tidak valid. Contoh: nama@gmail.com atau nama@perusahaan.com',
             'email.max' => 'Email maksimal 255 karakter.',
             'password.required' => 'Kata sandi wajib diisi.',
             'password.string' => 'Kata sandi wajib diisi.',

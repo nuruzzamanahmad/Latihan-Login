@@ -142,6 +142,30 @@ class AuthTest extends TestCase
             ->assertJsonValidationErrors(['email']);
     }
 
+    public function test_email_without_tld_is_rejected_with_single_message(): void
+    {
+        $expectedMessage = 'Format email tidak valid. Contoh: nama@gmail.com atau nama@perusahaan.com';
+
+        $this->withHeaders(self::STATEFUL_HEADERS)->postJson('/api/register', [
+            'name' => 'Budi Santoso',
+            'email' => 'nama@domain',
+            'password' => 'Password1!',
+            'password_confirmation' => 'Password1!',
+        ])->assertStatus(422)
+            ->assertJsonPath('errors.email', [$expectedMessage]);
+
+        $this->withHeaders(self::STATEFUL_HEADERS)->postJson('/api/login', [
+            'email' => 'nama@domain',
+            'password' => 'Password1!',
+        ])->assertStatus(422)
+            ->assertJsonPath('errors.email', [$expectedMessage]);
+
+        $this->withHeaders(self::STATEFUL_HEADERS)->postJson('/api/forgot-password', [
+            'email' => 'nama@domain',
+        ])->assertStatus(422)
+            ->assertJsonPath('errors.email', [$expectedMessage]);
+    }
+
     public function test_non_string_email_and_password_return_422_not_500(): void
     {
         $this->withHeaders(self::STATEFUL_HEADERS)->postJson('/api/register', [

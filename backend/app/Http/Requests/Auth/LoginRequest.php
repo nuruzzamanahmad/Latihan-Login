@@ -26,7 +26,7 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email', 'max:255'],
+            'email' => ['bail', 'required', 'string', 'email', 'regex:/^[^\s@]+@[^\s@]+\.[^\s@]+$/', 'max:255'],
             'password' => ['required', 'string'],
             'remember' => ['sometimes', 'boolean'],
         ];
@@ -41,6 +41,7 @@ class LoginRequest extends FormRequest
             'email.required' => 'Email wajib diisi.',
             'email.string' => 'Format email tidak valid. Contoh: nama@gmail.com atau nama@perusahaan.com',
             'email.email' => 'Format email tidak valid. Contoh: nama@gmail.com atau nama@perusahaan.com',
+            'email.regex' => 'Format email tidak valid. Contoh: nama@gmail.com atau nama@perusahaan.com',
             'email.max' => 'Email maksimal 255 karakter.',
             'password.required' => 'Kata sandi wajib diisi.',
             'password.string' => 'Kata sandi wajib diisi.',
