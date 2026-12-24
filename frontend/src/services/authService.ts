@@ -1,119 +1,65 @@
-import {
-  AuthApiError,
-  type LoginPayload,
-  type RegisterPayload,
-  type User,
+import { api, postWithCsrfRetry, toAuthApiError } from '@/lib/api'
+import { normalizeEmail } from '@/lib/validation'
+import type {
+  AuthUserResponse,
+  LoginPayload,
+  MessageResponse,
+  RegisterPayload,
+  User,
 } from '@/types/auth'
 
-const MOCK_DELAY_MS = 700
-const SESSION_CHECK_DELAY_MS = 200
-
-// Sesi sementara di memori selama integrasi backend belum aktif.
-// Tidak menyimpan email atau kata sandi di localStorage.
-let currentSessionUser: User | null = null
-
-const MOCK_USER: User = {
-  name: 'Budi Santoso',
-  email: 'budi@sakma.id',
-  role: 'Karyawan',
-}
-
-const MOCK_PASSWORD = 'Sakma123!'
-
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    window.setTimeout(resolve, ms)
-  })
-}
-
-function throwIfErrorScenario(normalizedEmail: string): void {
-  if (normalizedEmail === 'rate@sakma.id') {
-    throw new AuthApiError({
-      status: 429,
-      message: 'Terlalu banyak percobaan. Silakan coba lagi dalam beberapa menit.',
-    })
-  }
-
-  if (normalizedEmail === 'server@sakma.id') {
-    throw new AuthApiError({
-      status: 500,
-      message: 'Terjadi kesalahan pada server. Silakan coba beberapa saat lagi.',
-    })
-  }
-
-  if (normalizedEmail === 'offline@sakma.id') {
-    throw new AuthApiError({
-      status: 0,
-      message: 'Gagal terhubung ke server. Periksa koneksi Anda dan coba lagi.',
-    })
-  }
-}
+export const DEFAULT_FORGOT_PASSWORD_MESSAGE =
+  'Jika email terdaftar, tautan atur ulang telah dikirim ke email Anda. Periksa kotak masuk atau folder spam.'
 
 export const authService = {
   async getSession(): Promise<User | null> {
-    await delay(SESSION_CHECK_DELAY_MS)
-    return currentSessionUser ? { ...currentSessionUser } : null
+    try {
+      const response = await api.get<AuthUserResponse>('/api/user')
+      return response.data.user
+    } catch (error: unknown) {
+      const apiError = toAuthApiError(error)
+      if (apiError.status === 401) {
+        return null
+      }
+      throw apiError
+    }
   },
 
   async login(payload: LoginPayload): Promise<User> {
-    await delay(MOCK_DELAY_MS)
-
-    const normalizedEmail = payload.email.trim().toLowerCase()
-    throwIfErrorScenario(normalizedEmail)
-
-    if (normalizedEmail === MOCK_USER.email && payload.password === MOCK_PASSWORD) {
-      currentSessionUser = { ...MOCK_USER }
-      return { ...currentSessionUser }
-    }
-
-    throw new AuthApiError({
-      status: 401,
-      message: 'Email atau kata sandi salah.',
+    const data = await postWithCsrfRetry<AuthUserResponse>('/api/login', {
+      email: normalizeEmail(payload.email),
+      password: payload.password,
+      remember: payload.remember,
     })
+
+    return data.user
   },
 
   async register(payload: RegisterPayload): Promise<User> {
-    await delay(MOCK_DELAY_MS)
+    const data = await postWithCsrfRetry<AuthUserResponse>('/api/register', {
+      name: payload.name.trim(),
+      email: normalizeEmail(payload.email),
+      password: payload.password,
+      password_confirmation: payload.passwordConfirmation,
+    })
 
-    const normalizedEmail = payload.email.trim().toLowerCase()
-    const normalizedName = payload.name.trim()
-    throwIfErrorScenario(normalizedEmail)
-
-    if (normalizedEmail === MOCK_USER.email) {
-      throw new AuthApiError({
-        status: 409,
-        message: 'Email sudah terdaftar. Gunakan email lain atau silakan masuk.',
-        fieldErrors: {
-          email: 'Email sudah terdaftar. Gunakan email lain atau silakan masuk.',
-        },
-      })
-    }
-
-    currentSessionUser = {
-      name: normalizedName,
-      email: normalizedEmail,
-      role: 'Karyawan',
-    }
-
-    return { ...currentSessionUser }
+    return data.user
   },
 
-  async requestPasswordReset(_email: string): Promise<void> {
-    await delay(MOCK_DELAY_MS)
-    // Status sukses netral ditangani di Frontend agar tidak membocorkan
-    // apakah email terdaftar atau tidak.
+  async requestPasswordReset(email: string): Promise<string> {
+    const data = await postWithCsrfRetry<MessageResponse>(
+      '/api/forgot-password',
+      {
+        email: normalizeEmail(email),
+      }
+    )
+
+    return typeof data.message === 'string' && data.message.trim().length > 0
+      ? data.message
+      : DEFAULT_FORGOT_PASSWORD_MESSAGE
   },
 
   async logout(): Promise<void> {
-    await delay(MOCK_DELAY_MS)
-
-    if (currentSessionUser?.email === 'logout-fail@sakma.id') {
-      throw new AuthApiError({
-        status: 500,
-        message: 'Terjadi kesalahan pada server. Silakan coba beberapa saat lagi.',
-      })
-    }
-
-    currentSessionUser = null
+    await postWithCsrfRetry<MessageResponse>('/api/logout')
   },
 }

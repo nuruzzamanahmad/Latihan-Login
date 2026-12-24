@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label'
 import { useAuth } from '@/contexts/AuthContext'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { cn } from '@/lib/utils'
-import { isValidEmail, normalizeEmail } from '@/lib/validation'
+import { normalizeEmail, validateEmail } from '@/lib/validation'
 import { AuthApiError } from '@/types/auth'
 
 interface LoginFieldErrors {
@@ -19,7 +19,7 @@ interface LoginFieldErrors {
 
 export function LoginPage() {
   const navigate = useNavigate()
-  const { login } = useAuth()
+  const { login, checkSession } = useAuth()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -32,13 +32,9 @@ export function LoginPage() {
 
   function validate(): LoginFieldErrors {
     const errors: LoginFieldErrors = {}
-    const normalized = normalizeEmail(email)
-
-    if (!normalized) {
-      errors.email = 'Email wajib diisi.'
-    } else if (!isValidEmail(normalized)) {
-      errors.email =
-        'Format email tidak valid. Contoh: nama@gmail.com atau nama@perusahaan.com'
+    const emailError = validateEmail(email)
+    if (emailError) {
+      errors.email = emailError
     }
 
     // Kata sandi tidak di-trim dan tanpa aturan kompleksitas baru di halaman Login
@@ -74,7 +70,21 @@ export function LoginPage() {
       navigate('/dashboard', { replace: true })
     } catch (error) {
       if (error instanceof AuthApiError) {
-        setGeneralError(error.message)
+        if (error.status === 403) {
+          const syncedUser = await checkSession()
+          if (syncedUser) {
+            navigate('/dashboard', { replace: true })
+            return
+          }
+          setGeneralError(error.message)
+        } else if (error.fieldErrors) {
+          setFieldErrors({
+            email: error.fieldErrors.email,
+            password: error.fieldErrors.password,
+          })
+        } else {
+          setGeneralError(error.message)
+        }
       } else {
         setGeneralError(
           'Gagal terhubung ke server. Periksa koneksi Anda dan coba lagi.'
