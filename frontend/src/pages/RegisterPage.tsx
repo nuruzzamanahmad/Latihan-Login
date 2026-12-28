@@ -2,11 +2,12 @@ import { useState, type FormEvent } from 'react'
 import { AlertCircle, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuth } from '@/contexts/AuthContext'
 import { AuthLayout } from '@/layouts/AuthLayout'
+import { cn } from '@/lib/utils'
 import {
   normalizeEmail,
   validateEmail,
@@ -111,248 +112,283 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthLayout>
-      <div className="space-y-5">
-        <header className="space-y-1.5">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Daftar
-          </h1>
-          <p className="text-balance text-sm text-muted-foreground">
-            Buat akun karyawan baru untuk mulai menggunakan HRM Sakma.
+    <AuthLayout subtitle="Daftar untuk mulai menggunakan HRM Sakma">
+      <div className="flex flex-1 flex-col justify-between gap-4">
+        <div className="my-auto space-y-5 py-1 xl:space-y-6">
+          <header className="space-y-1">
+            <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight text-white xl:text-[2.25rem]">
+              Daftar
+            </h1>
+            <p className="text-balance text-[13px] font-medium text-white/70 sm:text-sm">
+              Buat akun karyawan baru HRM Sakma
+            </p>
+          </header>
+
+          {generalError && (
+            <Alert variant="destructive" className="rounded-xl px-4 py-2.5">
+              <AlertCircle className="size-4" aria-hidden="true" />
+              <AlertDescription>{generalError}</AlertDescription>
+            </Alert>
+          )}
+
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
+            {/* Nama Lengkap — minimalis 1 baris */}
+            <div className="space-y-1">
+              <div className="relative">
+                <Input
+                  id="register-name"
+                  name="name"
+                  type="text"
+                  variant="underline"
+                  autoComplete="name"
+                  placeholder=" "
+                  value={name}
+                  disabled={isSubmitting}
+                  aria-invalid={Boolean(fieldErrors.name)}
+                  aria-describedby={
+                    fieldErrors.name ? 'register-name-error' : undefined
+                  }
+                  onChange={(event) => {
+                    setName(event.target.value)
+                    if (fieldErrors.name) {
+                      setFieldErrors((prev) => ({ ...prev, name: undefined }))
+                    }
+                    if (generalError) setGeneralError(null)
+                  }}
+                  className="peer"
+                />
+                <Label
+                  htmlFor="register-name"
+                  className="pointer-events-none absolute top-2 left-0 origin-left text-sm font-normal text-white/50 transition-all duration-150 peer-focus:-top-3.5 peer-focus:text-xs peer-focus:text-[#B794F4] peer-[:not(:placeholder-shown)]:-top-3.5 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:text-white/50 peer-[:-webkit-autofill]:-top-3.5 peer-[:-webkit-autofill]:text-xs"
+                >
+                  Nama Lengkap
+                </Label>
+              </div>
+              {fieldErrors.name && (
+                <p
+                  id="register-name-error"
+                  role="alert"
+                  className="pt-0.5 text-xs text-destructive-text"
+                >
+                  {fieldErrors.name}
+                </p>
+              )}
+            </div>
+
+            {/* Email — minimalis 1 baris */}
+            <div className="space-y-1">
+              <div className="relative">
+                <Input
+                  id="register-email"
+                  name="email"
+                  type="email"
+                  variant="underline"
+                  autoComplete="email"
+                  placeholder=" "
+                  value={email}
+                  disabled={isSubmitting}
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={
+                    fieldErrors.email ? 'register-email-error' : undefined
+                  }
+                  onChange={(event) => {
+                    setEmail(event.target.value)
+                    if (fieldErrors.email) {
+                      setFieldErrors((prev) => ({ ...prev, email: undefined }))
+                    }
+                    if (generalError) setGeneralError(null)
+                  }}
+                  className="peer"
+                />
+                <Label
+                  htmlFor="register-email"
+                  className="pointer-events-none absolute top-2 left-0 origin-left text-sm font-normal text-white/50 transition-all duration-150 peer-focus:-top-3.5 peer-focus:text-xs peer-focus:text-[#B794F4] peer-[:not(:placeholder-shown)]:-top-3.5 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:text-white/50 peer-[:-webkit-autofill]:-top-3.5 peer-[:-webkit-autofill]:text-xs"
+                >
+                  Email
+                </Label>
+              </div>
+              {fieldErrors.email && (
+                <p
+                  id="register-email-error"
+                  role="alert"
+                  className="pt-0.5 text-xs text-destructive-text"
+                >
+                  {fieldErrors.email}
+                </p>
+              )}
+            </div>
+
+            {/* Kata Sandi — minimalis 1 baris */}
+            <div className="space-y-1">
+              <div className="relative">
+                <Input
+                  id="register-password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  variant="underline"
+                  autoComplete="new-password"
+                  placeholder=" "
+                  value={password}
+                  disabled={isSubmitting}
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={
+                    fieldErrors.password
+                      ? 'register-password-error'
+                      : 'register-password-hint'
+                  }
+                  onChange={(event) => {
+                    setPassword(event.target.value)
+                    if (fieldErrors.password) {
+                      setFieldErrors((prev) => ({ ...prev, password: undefined }))
+                    }
+                    if (generalError) setGeneralError(null)
+                  }}
+                  className="peer pr-10"
+                />
+                <Label
+                  htmlFor="register-password"
+                  className="pointer-events-none absolute top-2 left-0 origin-left text-sm font-normal text-white/50 transition-all duration-150 peer-focus:-top-3.5 peer-focus:text-xs peer-focus:text-[#B794F4] peer-[:not(:placeholder-shown)]:-top-3.5 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:text-white/50 peer-[:-webkit-autofill]:-top-3.5 peer-[:-webkit-autofill]:text-xs"
+                >
+                  Kata Sandi
+                </Label>
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  aria-label={
+                    showPassword
+                      ? 'Sembunyikan kata sandi'
+                      : 'Tampilkan kata sandi'
+                  }
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute top-1/2 right-0 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-white/50 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-[#9C6FE4] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {showPassword ? (
+                    <EyeOff className="size-5" aria-hidden="true" />
+                  ) : (
+                    <Eye className="size-5" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+              {fieldErrors.password ? (
+                <p
+                  id="register-password-error"
+                  role="alert"
+                  className="pt-0.5 text-xs text-destructive-text"
+                >
+                  {fieldErrors.password}
+                </p>
+              ) : (
+                <p
+                  id="register-password-hint"
+                  className="pt-0.5 text-xs text-white/50"
+                >
+                  8–72 karakter dengan huruf, angka, dan simbol.
+                </p>
+              )}
+            </div>
+
+            {/* Konfirmasi Kata Sandi — minimalis 1 baris */}
+            <div className="space-y-1">
+              <div className="relative">
+                <Input
+                  id="register-password-confirm"
+                  name="passwordConfirmation"
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  variant="underline"
+                  autoComplete="new-password"
+                  placeholder=" "
+                  value={passwordConfirmation}
+                  disabled={isSubmitting}
+                  aria-invalid={Boolean(fieldErrors.passwordConfirmation)}
+                  aria-describedby={
+                    fieldErrors.passwordConfirmation
+                      ? 'register-password-confirm-error'
+                      : undefined
+                  }
+                  onChange={(event) => {
+                    setPasswordConfirmation(event.target.value)
+                    if (fieldErrors.passwordConfirmation) {
+                      setFieldErrors((prev) => ({
+                        ...prev,
+                        passwordConfirmation: undefined,
+                      }))
+                    }
+                    if (generalError) setGeneralError(null)
+                  }}
+                  className="peer pr-10"
+                />
+                <Label
+                  htmlFor="register-password-confirm"
+                  className="pointer-events-none absolute top-2 left-0 origin-left text-sm font-normal text-white/50 transition-all duration-150 peer-focus:-top-3.5 peer-focus:text-xs peer-focus:text-[#B794F4] peer-[:not(:placeholder-shown)]:-top-3.5 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:text-white/50 peer-[:-webkit-autofill]:-top-3.5 peer-[:-webkit-autofill]:text-xs"
+                >
+                  Konfirmasi Kata Sandi
+                </Label>
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  aria-label={
+                    showConfirmPassword
+                      ? 'Sembunyikan konfirmasi kata sandi'
+                      : 'Tampilkan konfirmasi kata sandi'
+                  }
+                  aria-pressed={showConfirmPassword}
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
+                  className="absolute top-1/2 right-0 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-white/50 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-[#9C6FE4] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {showConfirmPassword ? (
+                    <EyeOff className="size-5" aria-hidden="true" />
+                  ) : (
+                    <Eye className="size-5" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+              {fieldErrors.passwordConfirmation && (
+                <p
+                  id="register-password-confirm-error"
+                  role="alert"
+                  className="pt-0.5 text-xs text-destructive-text"
+                >
+                  {fieldErrors.passwordConfirmation}
+                </p>
+              )}
+            </div>
+
+            {/* Tombol Utama */}
+            <div className="pt-2">
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="h-10 w-full rounded-[10px] bg-[#9C6FE4] text-sm font-normal text-white shadow-none hover:bg-[#8B5CD6] xl:h-11 xl:rounded-[12px] xl:text-[15px]"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                    <span>Memproses...</span>
+                  </>
+                ) : (
+                  'Daftar'
+                )}
+              </Button>
+            </div>
+          </form>
+        </div>
+
+        {/* Footer Horizontal di Bawah Panel Kiri */}
+        <footer className="flex items-center gap-8 pt-1 sm:gap-10">
+          <p className="text-[13px] font-normal text-white/50 sm:text-sm">
+            Sudah punya akun?
           </p>
-        </header>
-
-        {generalError && (
-          <Alert variant="destructive" className="rounded-xl px-4 py-3">
-            <AlertCircle className="size-4" aria-hidden="true" />
-            <AlertDescription>{generalError}</AlertDescription>
-          </Alert>
-        )}
-
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          {/* Nama Lengkap */}
-          <div className="space-y-1.5">
-            <Label htmlFor="register-name">Nama Lengkap</Label>
-            <Input
-              id="register-name"
-              name="name"
-              type="text"
-              autoComplete="name"
-              placeholder="Masukkan nama lengkap"
-              value={name}
-              disabled={isSubmitting}
-              aria-invalid={Boolean(fieldErrors.name)}
-              aria-describedby={
-                fieldErrors.name ? 'register-name-error' : undefined
-              }
-              onChange={(event) => {
-                setName(event.target.value)
-                if (fieldErrors.name) {
-                  setFieldErrors((prev) => ({ ...prev, name: undefined }))
-                }
-                if (generalError) setGeneralError(null)
-              }}
-              className="h-11 rounded-xl px-3.5"
-            />
-            {fieldErrors.name && (
-              <p
-                id="register-name-error"
-                role="alert"
-                className="text-xs text-destructive-text sm:text-sm"
-              >
-                {fieldErrors.name}
-              </p>
-            )}
-          </div>
-
-          {/* Email */}
-          <div className="space-y-1.5">
-            <Label htmlFor="register-email">Email</Label>
-            <Input
-              id="register-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              placeholder="nama@perusahaan.com"
-              value={email}
-              disabled={isSubmitting}
-              aria-invalid={Boolean(fieldErrors.email)}
-              aria-describedby={
-                fieldErrors.email ? 'register-email-error' : undefined
-              }
-              onChange={(event) => {
-                setEmail(event.target.value)
-                if (fieldErrors.email) {
-                  setFieldErrors((prev) => ({ ...prev, email: undefined }))
-                }
-                if (generalError) setGeneralError(null)
-              }}
-              className="h-11 rounded-xl px-3.5"
-            />
-            {fieldErrors.email && (
-              <p
-                id="register-email-error"
-                role="alert"
-                className="text-xs text-destructive-text sm:text-sm"
-              >
-                {fieldErrors.email}
-              </p>
-            )}
-          </div>
-
-          {/* Kata Sandi */}
-          <div className="space-y-1.5">
-            <Label htmlFor="register-password">Kata Sandi</Label>
-            <div className="relative">
-              <Input
-                id="register-password"
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="new-password"
-                placeholder="Minimal 8 karakter"
-                value={password}
-                disabled={isSubmitting}
-                aria-invalid={Boolean(fieldErrors.password)}
-                aria-describedby={
-                  fieldErrors.password
-                    ? 'register-password-error'
-                    : 'register-password-hint'
-                }
-                onChange={(event) => {
-                  setPassword(event.target.value)
-                  if (fieldErrors.password) {
-                    setFieldErrors((prev) => ({ ...prev, password: undefined }))
-                  }
-                  if (generalError) setGeneralError(null)
-                }}
-                className="h-11 rounded-xl pr-11 pl-3.5"
-              />
-              <button
-                type="button"
-                disabled={isSubmitting}
-                aria-label={
-                  showPassword
-                    ? 'Sembunyikan kata sandi'
-                    : 'Tampilkan kata sandi'
-                }
-                aria-pressed={showPassword}
-                onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute top-1/2 right-2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {showPassword ? (
-                  <EyeOff className="size-4" aria-hidden="true" />
-                ) : (
-                  <Eye className="size-4" aria-hidden="true" />
-                )}
-              </button>
-            </div>
-            {fieldErrors.password ? (
-              <p
-                id="register-password-error"
-                role="alert"
-                className="text-xs text-destructive-text sm:text-sm"
-              >
-                {fieldErrors.password}
-              </p>
-            ) : (
-              <p
-                id="register-password-hint"
-                className="text-xs text-muted-foreground"
-              >
-                8–72 karakter dengan kombinasi huruf, angka, dan simbol.
-              </p>
-            )}
-          </div>
-
-          {/* Konfirmasi Kata Sandi */}
-          <div className="space-y-1.5">
-            <Label htmlFor="register-password-confirm">
-              Konfirmasi Kata Sandi
-            </Label>
-            <div className="relative">
-              <Input
-                id="register-password-confirm"
-                name="passwordConfirmation"
-                type={showConfirmPassword ? 'text' : 'password'}
-                autoComplete="new-password"
-                placeholder="Ulangi kata sandi"
-                value={passwordConfirmation}
-                disabled={isSubmitting}
-                aria-invalid={Boolean(fieldErrors.passwordConfirmation)}
-                aria-describedby={
-                  fieldErrors.passwordConfirmation
-                    ? 'register-password-confirm-error'
-                    : undefined
-                }
-                onChange={(event) => {
-                  setPasswordConfirmation(event.target.value)
-                  if (fieldErrors.passwordConfirmation) {
-                    setFieldErrors((prev) => ({
-                      ...prev,
-                      passwordConfirmation: undefined,
-                    }))
-                  }
-                  if (generalError) setGeneralError(null)
-                }}
-                className="h-11 rounded-xl pr-11 pl-3.5"
-              />
-              <button
-                type="button"
-                disabled={isSubmitting}
-                aria-label={
-                  showConfirmPassword
-                    ? 'Sembunyikan konfirmasi kata sandi'
-                    : 'Tampilkan konfirmasi kata sandi'
-                }
-                aria-pressed={showConfirmPassword}
-                onClick={() => setShowConfirmPassword((prev) => !prev)}
-                className="absolute top-1/2 right-2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {showConfirmPassword ? (
-                  <EyeOff className="size-4" aria-hidden="true" />
-                ) : (
-                  <Eye className="size-4" aria-hidden="true" />
-                )}
-              </button>
-            </div>
-            {fieldErrors.passwordConfirmation && (
-              <p
-                id="register-password-confirm-error"
-                role="alert"
-                className="text-xs text-destructive-text sm:text-sm"
-              >
-                {fieldErrors.passwordConfirmation}
-              </p>
-            )}
-          </div>
-
-          {/* Tombol Utama */}
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="mt-2 h-11 w-full rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
-          >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                <span>Memproses...</span>
-              </>
-            ) : (
-              'Daftar'
-            )}
-          </Button>
-        </form>
-
-        {/* Tautan Kembali ke Masuk */}
-        <p className="border-t border-border pt-4 text-center text-sm text-muted-foreground">
-          Sudah punya akun?{' '}
           <Link
             to="/login"
-            className="rounded font-medium text-[#B794F4] underline-offset-4 transition-colors hover:text-[#C8A8F8] hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className={cn(
+              buttonVariants({ variant: 'secondary' }),
+              'h-9 shrink-0 rounded-[8px] border-0 bg-[#333437] px-5 text-[13px] font-normal text-white shadow-none hover:bg-[#3F4045] xl:h-10 xl:text-sm'
+            )}
           >
             Masuk
           </Link>
-        </p>
+        </footer>
       </div>
     </AuthLayout>
   )
