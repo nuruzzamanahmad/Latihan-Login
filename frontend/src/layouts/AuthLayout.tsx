@@ -1,17 +1,27 @@
 import type { ReactNode } from 'react'
+import authIllustration from '@/assets/auth-illustration.png'
+import blob1 from '@/assets/blob-1.svg'
+import blob2 from '@/assets/blob-2.svg'
+import blob3 from '@/assets/blob-3.svg'
+import blob4 from '@/assets/blob-4.svg'
+import blob5 from '@/assets/blob-5.svg'
 
 interface AuthLayoutProps {
   children: ReactNode
+  subtitle?: string
 }
 
-export function AuthLayout({ children }: AuthLayoutProps) {
+export function AuthLayout({
+  children,
+  subtitle = 'Masuk untuk mengakses akun Anda',
+}: AuthLayoutProps) {
   return (
-    <div className="grid min-h-svh w-full bg-background text-foreground lg:h-svh lg:grid-cols-2 lg:overflow-hidden">
+    <div className="grid min-h-svh w-full overflow-x-hidden bg-background text-foreground lg:h-svh lg:grid-cols-[630fr_810fr] lg:overflow-hidden">
       {/* Panel Kiri: Form Autentikasi */}
-      <main className="flex min-h-svh flex-col px-4 py-6 sm:px-6 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:px-12 lg:py-5">
-        <div className="my-auto mx-auto w-full max-w-md">
+      <main className="flex min-h-svh flex-col px-6 py-6 sm:px-10 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:px-16 lg:py-6 xl:px-24 xl:py-8">
+        <div className="mx-auto flex w-full max-w-[340px] flex-1 flex-col lg:my-auto lg:max-h-[840px] xl:max-w-[360px]">
           {/* Penanda merek ringkas khusus mobile & tablet */}
-          <div className="mb-7 flex items-center gap-2.5 lg:hidden">
+          <div className="mb-6 flex items-center gap-2.5 lg:hidden">
             <span
               aria-hidden="true"
               className="inline-flex size-8 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground"
@@ -27,44 +37,69 @@ export function AuthLayout({ children }: AuthLayoutProps) {
         </div>
       </main>
 
-      {/* Panel Kanan: Visual Merek & Ilustrasi HRM */}
-      <aside className="relative hidden overflow-hidden bg-primary p-8 lg:flex lg:h-full lg:flex-col lg:items-center lg:justify-center xl:p-10">
-        {/* Layer bentuk organik dekoratif */}
+      {/* Panel Kanan: Visual Merek & Ilustrasi (Aset asli Figma node 1:4–1:9 & 1:38) */}
+      <aside className="relative hidden overflow-hidden bg-primary lg:flex lg:h-full lg:flex-col lg:justify-between lg:px-14 lg:pt-10 lg:pb-0 xl:px-20 xl:pt-14">
+        {/* Layer dekorasi organik asli Figma node 1:4–1:9 (proporsi 810×1024, tanpa blur) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-brand-blob blur-2xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-32 -left-20 size-[28rem] rounded-full bg-brand-blob opacity-70 blur-3xl"
-        />
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          {/* 1:4 */}
+          <img
+            src={blob1}
+            alt=""
+            className="absolute top-[-10.35%] left-[50.37%] h-[43.75%] w-[62.22%] max-w-none opacity-95"
+          />
+          {/* 1:5 */}
+          <img
+            src={blob2}
+            alt=""
+            className="absolute top-[33%] left-[-12%] h-[92.48%] w-[157.93%] max-w-none -rotate-[26.48deg] opacity-90"
+          />
+          {/* 1:6 */}
+          <img
+            src={blob3}
+            alt=""
+            className="absolute top-[23.93%] left-[-21.11%] h-[37.99%] w-[52%] max-w-none opacity-85"
+          />
+          {/* 1:7 */}
+          <img
+            src={blob4}
+            alt=""
+            className="absolute top-[17.09%] left-[78.15%] h-[19.57%] w-[26.79%] max-w-none"
+          />
+          {/* 1:8 */}
+          <img
+            src={blob5}
+            alt=""
+            className="absolute top-[-6.5%] left-[31%] h-[29.64%] w-[33.44%] max-w-none -rotate-[49.89deg]"
+          />
+          {/* 1:9 */}
+          <img
+            src={blob5}
+            alt=""
+            className="absolute top-[64%] left-[6%] h-[29.64%] w-[33.44%] max-w-none -rotate-[49.89deg]"
+          />
+        </div>
 
-        {/* Satu grup terpusat vertikal agar proporsional di layar pendek maupun tinggi */}
-        <div className="relative z-10 flex max-h-full w-full max-w-lg flex-col gap-6 xl:gap-8">
-          {/* Konten Teks Sambutan */}
-          <div className="shrink-0 space-y-3 xl:space-y-4">
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-sm font-medium text-primary-foreground backdrop-blur-sm">
-              <span>HRM Sakma</span>
-            </div>
-            <h2 className="text-4xl leading-tight font-bold tracking-tight text-primary-foreground xl:text-[2.75rem]">
-              Selamat datang di HRM Sakma
-            </h2>
-            <p className="text-balance text-base leading-relaxed text-primary-foreground/90 xl:text-lg">
-              Kelola akses akun karyawan dan informasi kerja Anda dalam satu
-              ruang yang aman, rapi, dan mudah digunakan.
-            </p>
-          </div>
+        {/* Blok Teks Sambutan (dua bobot tipografi, skala pas laptop 100% & proporsional di layar besar) */}
+        <div className="relative z-10 shrink-0 space-y-2 text-left xl:space-y-2.5 2xl:space-y-3">
+          <h2 className="text-[clamp(2.25rem,3.6vw,3.5rem)] leading-[0.98] tracking-tight text-[#EEEEEE] 2xl:text-[clamp(3.5rem,4vw,4.75rem)] [@media(min-height:920px)]:text-[clamp(3rem,3.8vw,4.5rem)]">
+            <span className="block font-bold">Selamat datang di</span>
+            <span className="block font-normal">HRM Sakma</span>
+          </h2>
+          <p className="text-[13px] font-medium text-[#EEEEEE] xl:text-sm 2xl:text-base [@media(min-height:920px)]:text-base">
+            {subtitle}
+          </p>
+        </div>
 
-          {/* Ilustrasi HRM eksternal dengan wadah putih pas mengikuti rasio gambar */}
-          <div className="flex min-h-0 items-center justify-center overflow-hidden">
-            <div className="flex w-fit max-w-full items-center justify-center overflow-hidden rounded-2xl bg-white/95 p-4 shadow-lg xl:p-5">
-              <img
-                src="/images/hrm-illustration.svg"
-                alt="Ilustrasi portal manajemen sumber daya manusia yang menampilkan daftar profil karyawan"
-                className="block h-auto max-h-[min(260px,34svh)] w-auto max-w-full object-contain xl:max-h-[min(320px,38svh)]"
-              />
-            </div>
-          </div>
+        {/* Ilustrasi asli Figma node 1:38 utuh menempel bawah tanpa terpotong */}
+        <div className="relative z-10 mt-2 flex min-h-0 w-full flex-1 items-end justify-center overflow-hidden">
+          <img
+            src={authIllustration}
+            alt="Ilustrasi portal HRM Sakma"
+            className="block h-auto max-h-[min(430px,54svh)] w-[min(92%,560px)] object-contain object-bottom xl:max-h-[min(520px,58svh)] xl:w-[min(92%,640px)] 2xl:max-h-[min(700px,65svh)] 2xl:w-[min(95%,860px)] [@media(min-height:920px)]:max-h-[min(680px,64svh)] [@media(min-height:920px)]:w-[min(95%,800px)]"
+          />
         </div>
       </aside>
     </div>

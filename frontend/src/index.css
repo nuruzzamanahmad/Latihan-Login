@@ -22,6 +22,10 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-hover: var(--primary-hover);
+  --color-auth-primary: var(--auth-primary);
+  --color-auth-primary-hover: var(--auth-primary-hover);
+  --color-auth-secondary: var(--auth-secondary);
+  --color-auth-secondary-hover: var(--auth-secondary-hover);
 
   /* Sekunder, Muted & Accent */
   --color-secondary: var(--secondary);
@@ -80,6 +84,12 @@
   --primary-foreground: #FFFFFF;
   --primary-hover: #7E4AD4;
 
+  /* Token Khusus Auth (selaras Figma frame 1:3) */
+  --auth-primary: #9C6FE4;
+  --auth-primary-hover: #8B5CD6;
+  --auth-secondary: #333437;
+  --auth-secondary-hover: #3F4045;
+
   /* Sekunder, Muted & Accent */
   --secondary: #333437;
   --secondary-foreground: #FFFFFF;
@@ -133,5 +143,18 @@ input:-webkit-autofill:active {
   -webkit-box-shadow: 0 0 0 1000px var(--input-bg) inset !important;
   -webkit-text-fill-color: #FFFFFF !important;
   caret-color: #FFFFFF;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Autofill khusus input underline auth agar menyatu di atas #1C1D21 */
+input.auth-underline-input:-webkit-autofill,
+input.auth-underline-input:-webkit-autofill:hover,
+input.auth-underline-input:-webkit-autofill:focus,
+input.auth-underline-input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--background) inset !important;
+  box-shadow: 0 0 0 1000px var(--background) inset !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  caret-color: #FFFFFF;
+  background-color: transparent !important;
   transition: background-color 5000s ease-in-out 0s;
 }
