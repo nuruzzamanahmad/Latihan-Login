@@ -71,7 +71,7 @@ export function LoginPage() {
     } catch (error) {
       if (error instanceof AuthApiError) {
         if (error.status === 403) {
-          const syncedUser = await checkSession()
+          const syncedUser = await checkSession({ silent: true })
           if (syncedUser) {
             navigate('/dashboard', { replace: true })
             return

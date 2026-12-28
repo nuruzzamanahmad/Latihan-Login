@@ -7,6 +7,10 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import {
+  registerUnauthorizedHandler,
+  resetUnauthorizedGuard,
+} from '@/lib/api'
 import { authService } from '@/services/authService'
 import {
   AuthApiError,
@@ -16,13 +20,17 @@ import {
   type User,
 } from '@/types/auth'
 
+interface CheckSessionOptions {
+  silent?: boolean
+}
+
 interface AuthContextValue {
   status: AuthStatus
   user: User | null
   login: (payload: LoginPayload) => Promise<User>
   register: (payload: RegisterPayload) => Promise<User>
   logout: () => Promise<void>
-  checkSession: () => Promise<User | null>
+  checkSession: (options?: CheckSessionOptions) => Promise<User | null>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -31,32 +39,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>('loading')
   const [user, setUser] = useState<User | null>(null)
 
-  const checkSession = useCallback(async (): Promise<User | null> => {
-    setStatus('loading')
-    try {
-      const sessionUser = await authService.getSession()
-      if (sessionUser) {
-        setUser(sessionUser)
-        setStatus('authenticated')
-        return sessionUser
-      } else {
+  const checkSession = useCallback(
+    async (options?: CheckSessionOptions): Promise<User | null> => {
+      const isSilent = options?.silent ?? false
+      if (!isSilent) {
+        setStatus('loading')
+      }
+      try {
+        const sessionUser = await authService.getSession()
+        if (sessionUser) {
+          resetUnauthorizedGuard()
+          setUser(sessionUser)
+          setStatus('authenticated')
+          return sessionUser
+        } else {
+          setUser(null)
+          setStatus('unauthenticated')
+          return null
+        }
+      } catch {
         setUser(null)
         setStatus('unauthenticated')
         return null
       }
-    } catch {
-      setUser(null)
-      setStatus('unauthenticated')
-      return null
-    }
-  }, [])
+    },
+    []
+  )
 
   useEffect(() => {
     void checkSession()
   }, [checkSession])
 
+  useEffect(() => {
+    return registerUnauthorizedHandler(() => {
+      setUser(null)
+      setStatus('unauthenticated')
+    })
+  }, [])
+
   const login = useCallback(async (payload: LoginPayload) => {
     const loggedInUser = await authService.login(payload)
+    resetUnauthorizedGuard()
     setUser(loggedInUser)
     setStatus('authenticated')
     return loggedInUser
@@ -64,6 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(async (payload: RegisterPayload) => {
     const createdUser = await authService.register(payload)
+    resetUnauthorizedGuard()
     setUser(createdUser)
     setStatus('authenticated')
     return createdUser

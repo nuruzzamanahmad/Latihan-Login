@@ -1,9 +1,15 @@
-import axios from 'axios'
+import axios, { type AxiosRequestConfig } from 'axios'
 import {
   AuthApiError,
   type AuthFieldErrorKey,
   type AuthFieldErrors,
 } from '@/types/auth'
+
+declare module 'axios' {
+  export interface AxiosRequestConfig {
+    skipUnauthorizedHandler?: boolean
+  }
+}
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000',
@@ -13,6 +19,80 @@ export const api = axios.create({
     Accept: 'application/json',
   },
 })
+
+type UnauthorizedHandler = () => void
+
+const AUTH_401_BYPASS_PATHS = [
+  '/sanctum/csrf-cookie',
+  '/api/user',
+  '/api/login',
+  '/api/register',
+  '/api/forgot-password',
+  '/api/reset-password',
+  '/api/logout',
+]
+
+let unauthorizedHandler: UnauthorizedHandler | null = null
+let isHandlingUnauthorized = false
+
+export function registerUnauthorizedHandler(
+  handler: UnauthorizedHandler
+): () => void {
+  unauthorizedHandler = handler
+
+  return () => {
+    if (unauthorizedHandler === handler) {
+      unauthorizedHandler = null
+      isHandlingUnauthorized = false
+    }
+  }
+}
+
+export function resetUnauthorizedGuard(): void {
+  isHandlingUnauthorized = false
+}
+
+function normalizeRequestPath(
+  url: string | undefined,
+  baseURL?: string
+): string {
+  if (!url) return ''
+  try {
+    const parsed = new URL(url, baseURL || 'http://localhost')
+    return parsed.pathname.replace(/\/+$/, '') || '/'
+  } catch {
+    return url.split('?')[0].replace(/\/+$/, '') || '/'
+  }
+}
+
+function shouldSkipUnauthorizedHandler(config?: AxiosRequestConfig): boolean {
+  if (config?.skipUnauthorizedHandler) {
+    return true
+  }
+
+  const pathname = normalizeRequestPath(config?.url, config?.baseURL)
+  return AUTH_401_BYPASS_PATHS.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`)
+  )
+}
+
+api.interceptors.response.use(
+  (response) => response,
+  (error: unknown) => {
+    if (
+      axios.isAxiosError(error) &&
+      error.response?.status === 401 &&
+      !shouldSkipUnauthorizedHandler(error.config) &&
+      unauthorizedHandler &&
+      !isHandlingUnauthorized
+    ) {
+      isHandlingUnauthorized = true
+      unauthorizedHandler()
+    }
+
+    return Promise.reject(error)
+  }
+)
 
 const NETWORK_ERROR_MESSAGE =
   'Gagal terhubung ke server. Periksa koneksi Anda dan coba lagi.'
