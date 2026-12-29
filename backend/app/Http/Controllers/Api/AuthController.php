@@ -26,7 +26,7 @@ class AuthController extends Controller
         $user->name = $validated['name'];
         $user->email = $validated['email'];
         $user->password = $validated['password'];
-        $user->role = 'Karyawan';
+        $user->role = 'Student';
 
         try {
             $user->save();

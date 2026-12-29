@@ -21,7 +21,7 @@ class AuthTest extends TestCase
         'Origin' => 'http://localhost:5173',
     ];
 
-    public function test_register_succeeds_with_auto_login_and_forces_karyawan_role(): void
+    public function test_register_succeeds_with_auto_login_and_forces_student_role(): void
     {
         $response = $this->withHeaders(self::STATEFUL_HEADERS)->postJson('/api/register', [
             'name' => '  Budi Santoso  ',
@@ -37,7 +37,7 @@ class AuthTest extends TestCase
                 'user' => [
                     'name' => 'Budi Santoso',
                     'email' => 'budi@sakma.id',
-                    'role' => 'Karyawan',
+                    'role' => 'Student',
                 ],
             ])
             ->assertJsonMissingPath('user.password')
@@ -46,7 +46,7 @@ class AuthTest extends TestCase
         $this->assertDatabaseHas('users', [
             'name' => 'Budi Santoso',
             'email' => 'budi@sakma.id',
-            'role' => 'Karyawan',
+            'role' => 'Student',
         ]);
 
         $this->assertAuthenticated('web');
@@ -54,7 +54,7 @@ class AuthTest extends TestCase
         $userResponse = $this->withHeaders(self::STATEFUL_HEADERS)->getJson('/api/user');
         $userResponse->assertOk()
             ->assertJsonPath('user.email', 'budi@sakma.id')
-            ->assertJsonPath('user.role', 'Karyawan');
+            ->assertJsonPath('user.role', 'Student');
     }
 
     public function test_register_validates_fields_before_checking_duplicate_email(): void
@@ -209,7 +209,7 @@ class AuthTest extends TestCase
                     'id' => $user->id,
                     'name' => 'Budi Santoso',
                     'email' => 'budi@sakma.id',
-                    'role' => 'Karyawan',
+                    'role' => 'Student',
                 ],
             ]);
 
