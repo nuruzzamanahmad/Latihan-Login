@@ -39,7 +39,7 @@ export function LoginPage() {
 
     // Kata sandi tidak di-trim dan tanpa aturan kompleksitas baru di halaman Login
     if (password.length === 0) {
-      errors.password = 'Kata sandi wajib diisi.'
+      errors.password = 'Password is required.'
     }
 
     return errors
@@ -87,7 +87,7 @@ export function LoginPage() {
         }
       } else {
         setGeneralError(
-          'Gagal terhubung ke server. Periksa koneksi Anda dan coba lagi.'
+          'Unable to connect to the server. Please check your connection and try again.'
         )
       }
     } finally {
@@ -101,10 +101,10 @@ export function LoginPage() {
         <div className="my-auto space-y-8 py-3 xl:space-y-10">
           <header className="space-y-1.5">
             <h1 className="text-[2.125rem] leading-tight font-bold tracking-tight text-white xl:text-[2.5rem]">
-              Masuk
+              Login
             </h1>
             <p className="text-balance text-sm font-medium text-white/70">
-              Masukkan detail akun HRM Sakma Anda
+              Enter your account details
             </p>
           </header>
 
@@ -188,15 +188,15 @@ export function LoginPage() {
                   htmlFor="login-password"
                   className="pointer-events-none absolute top-2 left-0 origin-left text-sm font-normal text-white/50 transition-all duration-150 peer-focus:-top-3.5 peer-focus:text-xs peer-focus:text-[#B794F4] peer-[:not(:placeholder-shown)]:-top-3.5 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:text-white/50 peer-[:-webkit-autofill]:-top-3.5 peer-[:-webkit-autofill]:text-xs"
                 >
-                  Kata Sandi
+                  Password
                 </Label>
                 <button
                   type="button"
                   disabled={isSubmitting}
                   aria-label={
                     showPassword
-                      ? 'Sembunyikan kata sandi'
-                      : 'Tampilkan kata sandi'
+                      ? 'Hide Password'
+                      : 'Show Password'
                   }
                   aria-pressed={showPassword}
                   onClick={() => setShowPassword((prev) => !prev)}
@@ -226,7 +226,7 @@ export function LoginPage() {
                 to="/forgot-password"
                 className="rounded text-[13px] font-normal text-white/50 underline-offset-4 transition-colors hover:text-[#B794F4] hover:underline focus-visible:ring-2 focus-visible:ring-[#9C6FE4] focus-visible:outline-none sm:text-sm"
               >
-                Lupa kata sandi?
+                Forgot Password?
               </Link>
 
               <div className="flex items-center gap-2">
@@ -240,7 +240,7 @@ export function LoginPage() {
                   htmlFor="login-remember"
                   className="cursor-pointer text-xs font-normal text-white/50 transition-colors hover:text-white/80 sm:text-[13px]"
                 >
-                  Ingat saya
+                  Remember me
                 </Label>
               </div>
             </div>
@@ -255,10 +255,10 @@ export function LoginPage() {
                 {isSubmitting ? (
                   <>
                     <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                    <span>Memproses...</span>
+                    <span>Processing...</span>
                   </>
                 ) : (
-                  'Masuk'
+                  'Login'
                 )}
               </Button>
             </div>
@@ -268,7 +268,7 @@ export function LoginPage() {
         {/* Footer Horizontal di Bawah Panel Kiri */}
         <footer className="flex items-center gap-8 pt-2 sm:gap-10">
           <p className="text-[13px] font-normal text-white/50 sm:text-sm">
-            Belum punya akun?
+            Don't have an account?
           </p>
           <Link
             to="/register"
@@ -277,7 +277,7 @@ export function LoginPage() {
               'h-9 shrink-0 rounded-[8px] border-0 bg-[#333437] px-5 text-[13px] font-normal text-white shadow-none hover:bg-[#3F4045] xl:h-10 xl:text-sm'
             )}
           >
-            Daftar
+            Sign Up
           </Link>
         </footer>
       </div>

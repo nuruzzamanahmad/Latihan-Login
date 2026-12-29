@@ -13,7 +13,7 @@ interface AuthLayoutProps {
 
 export function AuthLayout({
   children,
-  subtitle = 'Masuk untuk mengakses akun Anda',
+  subtitle = 'Login to access your account',
 }: AuthLayoutProps) {
   return (
     <div className="grid min-h-svh w-full overflow-x-hidden bg-background text-foreground lg:h-svh lg:grid-cols-[630fr_810fr] lg:overflow-hidden">
@@ -26,10 +26,10 @@ export function AuthLayout({
               aria-hidden="true"
               className="inline-flex size-8 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground"
             >
-              H
+              Student Portal
             </span>
             <span className="text-lg font-bold tracking-tight text-foreground">
-              HRM Sakma
+              Student Portal
             </span>
           </div>
 
@@ -85,8 +85,8 @@ export function AuthLayout({
         {/* Blok Teks Sambutan (dua bobot tipografi, skala pas laptop 100% & proporsional di layar besar) */}
         <div className="relative z-10 shrink-0 space-y-2 text-left xl:space-y-2.5 2xl:space-y-3">
           <h2 className="text-[clamp(2.25rem,3.6vw,3.5rem)] leading-[0.98] tracking-tight text-[#EEEEEE] 2xl:text-[clamp(3.5rem,4vw,4.75rem)] [@media(min-height:920px)]:text-[clamp(3rem,3.8vw,4.5rem)]">
-            <span className="block font-bold">Selamat datang di</span>
-            <span className="block font-normal">HRM Sakma</span>
+            <span className="block font-bold">Welcome to</span>
+            <span className="block font-normal">Student Portal</span>
           </h2>
           <p className="text-[13px] font-medium text-[#EEEEEE] xl:text-sm 2xl:text-base [@media(min-height:920px)]:text-base">
             {subtitle}
@@ -97,7 +97,7 @@ export function AuthLayout({
         <div className="relative z-10 mt-2 flex min-h-0 w-full flex-1 items-end justify-center overflow-hidden">
           <img
             src={authIllustration}
-            alt="Ilustrasi portal HRM Sakma"
+            alt="Student Portal illustration"
             className="block h-auto max-h-[min(430px,54svh)] w-[min(92%,560px)] object-contain object-bottom xl:max-h-[min(520px,58svh)] xl:w-[min(92%,640px)] 2xl:max-h-[min(700px,65svh)] 2xl:w-[min(95%,860px)] [@media(min-height:920px)]:max-h-[min(680px,64svh)] [@media(min-height:920px)]:w-[min(95%,800px)]"
           />
         </div>

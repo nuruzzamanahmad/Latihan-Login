@@ -33,7 +33,7 @@ export function DashboardPage() {
         setLogoutError(error.message)
       } else {
         setLogoutError(
-          'Gagal terhubung ke server. Periksa koneksi Anda dan coba lagi.'
+          'Unable to connect to the server. Please check your connection and try again.'
         )
       }
     } finally {
@@ -51,10 +51,10 @@ export function DashboardPage() {
               aria-hidden="true"
               className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground"
             >
-              H
+              L
             </span>
             <span className="truncate text-lg font-bold tracking-tight text-foreground">
-              HRM Sakma
+              Student Portal
             </span>
           </div>
 
@@ -70,7 +70,7 @@ export function DashboardPage() {
             ) : (
               <LogOut className="size-4" aria-hidden="true" />
             )}
-            <span>Keluar</span>
+            <span>Logout</span>
           </Button>
         </div>
       </header>
@@ -86,10 +86,10 @@ export function DashboardPage() {
 
         <section className="space-y-2">
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Selamat datang, {user?.name ?? 'Pengguna'}
+            Welcome, {user?.name ?? 'User'}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Sesi Anda aktif. Berikut ringkasan informasi akun Anda di HRM Sakma.
+            Your session is active. Here is a summary of your student account details.
           </p>
         </section>
 
@@ -97,10 +97,10 @@ export function DashboardPage() {
         <Card className="rounded-2xl border border-border bg-card py-6 ring-0">
           <CardHeader className="px-6">
             <CardTitle className="text-lg font-semibold text-card-foreground">
-              Informasi Akun
+              Account Information
             </CardTitle>
             <CardDescription>
-              Detail akun yang terhubung dengan sesi saat ini.
+              Account details linked to your current session.
             </CardDescription>
           </CardHeader>
 
@@ -124,7 +124,7 @@ export function DashboardPage() {
                 variant="outline"
                 className="h-auto rounded-full border-primary/50 bg-primary/20 px-3 py-1 text-xs font-medium text-[#E9DDFF]"
               >
-                {user?.role ?? 'Karyawan'}
+                {user?.role ?? 'Student'}
               </Badge>
             </div>
           </CardContent>
