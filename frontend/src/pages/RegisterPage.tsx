@@ -53,9 +53,9 @@ export function RegisterPage() {
     if (passwordError) errors.password = passwordError
 
     if (passwordConfirmation.length === 0) {
-      errors.passwordConfirmation = 'Konfirmasi kata sandi wajib diisi.'
+      errors.passwordConfirmation = 'Password confirmation is required.'
     } else if (passwordConfirmation !== password) {
-      errors.passwordConfirmation = 'Konfirmasi kata sandi tidak cocok.'
+      errors.passwordConfirmation = 'Passwords do not match.'
     }
 
     return errors
@@ -103,7 +103,7 @@ export function RegisterPage() {
         }
       } else {
         setGeneralError(
-          'Gagal terhubung ke server. Periksa koneksi Anda dan coba lagi.'
+          'Unable to connect to the server. Please check your connection and try again.'
         )
       }
     } finally {
@@ -112,15 +112,15 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthLayout subtitle="Daftar untuk mulai menggunakan HRM Sakma">
+    <AuthLayout subtitle="Sign up to get started with Student Account">
       <div className="flex flex-1 flex-col justify-between gap-4">
         <div className="my-auto space-y-5 py-1 xl:space-y-6">
           <header className="space-y-1">
             <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight text-white xl:text-[2.25rem]">
-              Daftar
+              Sign up to get started with Student Portal
             </h1>
             <p className="text-balance text-[13px] font-medium text-white/70 sm:text-sm">
-              Buat akun karyawan baru HRM Sakma
+              Create your new Student Account
             </p>
           </header>
 
@@ -161,7 +161,7 @@ export function RegisterPage() {
                   htmlFor="register-name"
                   className="pointer-events-none absolute top-2 left-0 origin-left text-sm font-normal text-white/50 transition-all duration-150 peer-focus:-top-3.5 peer-focus:text-xs peer-focus:text-[#B794F4] peer-[:not(:placeholder-shown)]:-top-3.5 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:text-white/50 peer-[:-webkit-autofill]:-top-3.5 peer-[:-webkit-autofill]:text-xs"
                 >
-                  Nama Lengkap
+                  Full Name
                 </Label>
               </div>
               {fieldErrors.name && (
@@ -249,15 +249,15 @@ export function RegisterPage() {
                   htmlFor="register-password"
                   className="pointer-events-none absolute top-2 left-0 origin-left text-sm font-normal text-white/50 transition-all duration-150 peer-focus:-top-3.5 peer-focus:text-xs peer-focus:text-[#B794F4] peer-[:not(:placeholder-shown)]:-top-3.5 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:text-white/50 peer-[:-webkit-autofill]:-top-3.5 peer-[:-webkit-autofill]:text-xs"
                 >
-                  Kata Sandi
+                  Password
                 </Label>
                 <button
                   type="button"
                   disabled={isSubmitting}
                   aria-label={
                     showPassword
-                      ? 'Sembunyikan kata sandi'
-                      : 'Tampilkan kata sandi'
+                      ? 'Hide Password'
+                      : 'Show Password'
                   }
                   aria-pressed={showPassword}
                   onClick={() => setShowPassword((prev) => !prev)}
@@ -283,7 +283,7 @@ export function RegisterPage() {
                   id="register-password-hint"
                   className="pt-0.5 text-xs text-white/50"
                 >
-                  8–72 karakter dengan huruf, angka, dan simbol.
+                  8–72 characters with letters, numbers, and symbols.
                 </p>
               )}
             </div>
@@ -322,15 +322,15 @@ export function RegisterPage() {
                   htmlFor="register-password-confirm"
                   className="pointer-events-none absolute top-2 left-0 origin-left text-sm font-normal text-white/50 transition-all duration-150 peer-focus:-top-3.5 peer-focus:text-xs peer-focus:text-[#B794F4] peer-[:not(:placeholder-shown)]:-top-3.5 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:text-white/50 peer-[:-webkit-autofill]:-top-3.5 peer-[:-webkit-autofill]:text-xs"
                 >
-                  Konfirmasi Kata Sandi
+                  Confirm Password
                 </Label>
                 <button
                   type="button"
                   disabled={isSubmitting}
                   aria-label={
                     showConfirmPassword
-                      ? 'Sembunyikan konfirmasi kata sandi'
-                      : 'Tampilkan konfirmasi kata sandi'
+                      ? 'Hide confirm password'
+                      : 'Show confirm password'
                   }
                   aria-pressed={showConfirmPassword}
                   onClick={() => setShowConfirmPassword((prev) => !prev)}
@@ -364,10 +364,10 @@ export function RegisterPage() {
                 {isSubmitting ? (
                   <>
                     <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                    <span>Memproses...</span>
+                    <span>Processing...</span>
                   </>
                 ) : (
-                  'Daftar'
+                  'Sign Up'
                 )}
               </Button>
             </div>
@@ -377,7 +377,7 @@ export function RegisterPage() {
         {/* Footer Horizontal di Bawah Panel Kiri */}
         <footer className="flex items-center gap-8 pt-1 sm:gap-10">
           <p className="text-[13px] font-normal text-white/50 sm:text-sm">
-            Sudah punya akun?
+            Already have an account?
           </p>
           <Link
             to="/login"
@@ -386,7 +386,7 @@ export function RegisterPage() {
               'h-9 shrink-0 rounded-[8px] border-0 bg-[#333437] px-5 text-[13px] font-normal text-white shadow-none hover:bg-[#3F4045] xl:h-10 xl:text-sm'
             )}
           >
-            Masuk
+            Login
           </Link>
         </footer>
       </div>

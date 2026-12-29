@@ -51,7 +51,7 @@ export function ForgotPasswordPage() {
         }
       } else {
         setGeneralError(
-          'Gagal terhubung ke server. Periksa koneksi Anda dan coba lagi.'
+          'Unable to connect to the server. Please check your connection and try again.'
         )
       }
     } finally {
@@ -60,16 +60,15 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <AuthLayout subtitle="Pulihkan akses akun HRM Sakma Anda">
+    <AuthLayout subtitle="Recover access to your student account">
       <div className="flex flex-1 flex-col justify-between gap-8">
         <div className="my-auto space-y-8 py-3 xl:space-y-10">
           <header className="space-y-1.5">
             <h1 className="text-[1.875rem] leading-tight font-bold tracking-tight text-white xl:text-[2.25rem]">
-              Lupa Kata Sandi
+              Forgot Password
             </h1>
             <p className="text-balance text-sm font-medium text-white/70">
-              Masukkan email akun HRM Sakma Anda untuk menerima tautan atur
-              ulang kata sandi
+              Enter your student email address to receive a password reset link
             </p>
           </header>
 
@@ -137,10 +136,10 @@ export function ForgotPasswordPage() {
                 {isSubmitting ? (
                   <>
                     <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                    <span>Mengirim...</span>
+                    <span>Sending...</span>
                   </>
                 ) : (
-                  'Kirim Tautan Atur Ulang'
+                  'Send Reset Link'
                 )}
               </Button>
             </div>
@@ -150,7 +149,7 @@ export function ForgotPasswordPage() {
         {/* Footer Horizontal di Bawah Panel Kiri */}
         <footer className="flex items-center gap-8 pt-2 sm:gap-10">
           <p className="text-[13px] font-normal text-white/50 sm:text-sm">
-            Ingat kata sandi?
+            Remember your password?
           </p>
           <Link
             to="/login"
@@ -160,7 +159,7 @@ export function ForgotPasswordPage() {
             )}
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
-            <span>Masuk</span>
+            <span>Login</span>
           </Link>
         </footer>
       </div>
